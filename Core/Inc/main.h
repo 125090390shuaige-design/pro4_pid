@@ -57,6 +57,16 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define MOTOR_OUT1_Pin GPIO_PIN_0
+#define MOTOR_OUT1_GPIO_Port GPIOF
+#define MOTOR_OUT2_Pin GPIO_PIN_1
+#define MOTOR_OUT2_GPIO_Port GPIOF
+#define MOTOR_PWM_Pin GPIO_PIN_6
+#define MOTOR_PWM_GPIO_Port GPIOC
+#define MOTOR_EN1_Pin GPIO_PIN_9
+#define MOTOR_EN1_GPIO_Port GPIOE
+#define MOTOR_EN2_Pin GPIO_PIN_11
+#define MOTOR_EN2_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
 
