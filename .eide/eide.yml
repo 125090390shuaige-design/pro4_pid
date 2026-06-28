@@ -3,10 +3,13 @@ name: pro4_pid
 type: ARM
 deviceName: null
 packDir: null
-srcDirs: []
+srcDirs:
+  - Core
+  - Drivers
 virtualFolder:
   name: <virtual_root>
-  files: []
+  files:
+    - path: startup_stm32f407xx.s
   folders: []
 dependenceList: []
 outDir: build
@@ -15,8 +18,14 @@ miscInfo:
 targets:
   Debug:
     cppPreprocessAttrs:
-      defineList: []
-      incList: []
+      defineList:
+        - USE_HAL_DRIVER
+        - STM32F407xx
+      incList:
+        - Core/Inc
+        - Drivers/CMSIS/Include
+        - Drivers/STM32F4xx_HAL_Driver/Inc
+        - Drivers/CMSIS/Device/ST/STM32F4xx/Include
       libList: []
     excludeList: []
     settings:
@@ -25,8 +34,8 @@ targets:
     toolchainConfigMap:
       GCC:
         archExtensions: ""
-        cpuType: Cortex-M3
-        floatingPointHardware: none
+        cpuType: Cortex-M4
+        floatingPointHardware: single
         options:
           version: 5
           afterBuildTasks: []
@@ -55,7 +64,7 @@ targets:
             LIB_FLAGS: -lm
             output-format: elf
             remove-unused-input-sections: true
-        scatterFilePath: <YOUR_LINKER_SCRIPT>.lds
+        scatterFilePath: STM32F407XX_FLASH.ld
         storageLayout:
           RAM: []
           ROM: []
@@ -70,4 +79,16 @@ targets:
         otherCmds: ""
         proType: 1
         speed: 8000
-    uploader: JLink
+      OpenOCD:
+        baseAddr: "0x08000000"
+        bin: ""
+        interface: cmsis-dap
+        target: stm32f4x
+      pyOCD:
+        baseAddr: "0x08000000"
+        bin: ""
+        config: .eide/debug.pyocd.yaml
+        otherCmds: ""
+        speed: 4M
+        targetName: cortex_m
+    uploader: OpenOCD
