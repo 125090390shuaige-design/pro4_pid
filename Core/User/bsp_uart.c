@@ -54,6 +54,14 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
     }
 }
 
+
+__weak void UART_RxCallback(uint8_t *data, uint16_t len)
+{
+    (void)data;
+    (void)len;
+    /* 用户需要在自己的文件里重写这个函数来处理接收到的串口数据 */
+}
+
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
     if(huart->Instance == USART1)
