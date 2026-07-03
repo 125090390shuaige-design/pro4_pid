@@ -19,5 +19,6 @@ void setPwmDuty(uint32_t duty)
 void app_startMotor(void)
 {
     HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_1);
-    TB6612_SetRPM(100.0f);
+    TB6612_SetControlOutput(500);
+    TB6612_SetRPM(200.0f);
 }
