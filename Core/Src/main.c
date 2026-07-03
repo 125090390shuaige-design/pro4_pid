@@ -24,9 +24,16 @@
 #include "usart.h"
 #include "gpio.h"
 
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "app_task.h"
+#include "app_task.h"
+#include "bsp_encoder.h"
+#include "bsp_pwm.h"
+#include "bsp_uart.h"
+#include "drv_tb6612.h"
+#include "main.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -96,9 +103,9 @@ int main(void)
   MX_TIM8_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_TIM_Base_Start_IT(&htim6);
+
   User_init();
-  app_startMotor();
+
   /* USER CODE END 2 */
 
   /* Init scheduler */

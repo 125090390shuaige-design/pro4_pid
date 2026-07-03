@@ -1,7 +1,20 @@
+#include "bsp_uart.h"
+#include "usart.h"
+#include <string.h>
+
+static uint8_t uart_rx_data[UART_RX_MAX_LEN];
+static uint8_t uart_tx_data[UART_TX_MAX_LEN];
+static volatile uint8_t uart_tx_busy = 0u;
+
 void UART_Init(void)
 {
     HAL_UARTEx_ReceiveToIdle_DMA(&huart1, uart_rx_data, UART_RX_MAX_LEN);
     __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
+}
+
+HAL_StatusTypeDef UART_SendByte(uint8_t data)
+{
+    return UART_SendData(&data, 1u);
 }
 
 HAL_StatusTypeDef UART_SendData(const uint8_t *data, uint16_t len)
@@ -26,6 +39,11 @@ HAL_StatusTypeDef UART_SendData(const uint8_t *data, uint16_t len)
     }
 
     return HAL_OK;
+}
+
+void UART_SendString(const char *str)
+{
+    HAL_UART_Transmit(&huart1, (uint8_t *)str, strlen(str), HAL_MAX_DELAY);
 }
 
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)

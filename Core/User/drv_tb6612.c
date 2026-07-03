@@ -1,10 +1,71 @@
+#include "drv_tb6612.h"
+#include "bsp_pwm.h"
+
+static float tb6612_target_rpm = 0.0f;
+
+static float TB6612_AbsFloat(float value)
+{
+    if(value < 0.0f)
+    {
+        return -value;
+    }
+    return value;
+}
+
+void TB6612_Init(void)
+{
+    app_startMotor();
+}
+
+void TB6612_SetDirection(TB6612_Dir_t dir)
+{
+    switch(dir)
+    {
+        case TB6612_DIR_FORWARD:
+            HAL_GPIO_WritePin(MOTOR_OUT1_GPIO_Port, MOTOR_OUT1_Pin, GPIO_PIN_SET);
+            HAL_GPIO_WritePin(MOTOR_OUT2_GPIO_Port, MOTOR_OUT2_Pin, GPIO_PIN_RESET);
+            break;
+
+        case TB6612_DIR_REVERSE:
+            HAL_GPIO_WritePin(MOTOR_OUT1_GPIO_Port, MOTOR_OUT1_Pin, GPIO_PIN_RESET);
+            HAL_GPIO_WritePin(MOTOR_OUT2_GPIO_Port, MOTOR_OUT2_Pin, GPIO_PIN_SET);
+            break;
+
+        case TB6612_DIR_BRAKE:
+            HAL_GPIO_WritePin(MOTOR_OUT1_GPIO_Port, MOTOR_OUT1_Pin, GPIO_PIN_SET);
+            HAL_GPIO_WritePin(MOTOR_OUT2_GPIO_Port, MOTOR_OUT2_Pin, GPIO_PIN_SET);
+            break;
+
+        case TB6612_DIR_STOP:
+        default:
+            HAL_GPIO_WritePin(MOTOR_OUT1_GPIO_Port, MOTOR_OUT1_Pin, GPIO_PIN_RESET);
+            HAL_GPIO_WritePin(MOTOR_OUT2_GPIO_Port, MOTOR_OUT2_Pin, GPIO_PIN_RESET);
+            break;
+    }
+}
+
+void TB6612_SetDuty(uint32_t duty)
+{
+    if(duty > TB6612_PWM_MAX_DUTY)
+    {
+        duty = TB6612_PWM_MAX_DUTY;
+    }
+    setPwmDuty(duty);
+}
+
+void TB6612_Stop(void)
+{
+    tb6612_target_rpm = 0.0f;
+    TB6612_SetDuty(0);
+    TB6612_SetDirection(TB6612_DIR_STOP);
+}
+
 void TB6612_SetRPM(float rpm)
 {
     if(rpm > TB6612_MAX_RPM)
     {
         rpm = TB6612_MAX_RPM;
     }
-
     if(rpm < -TB6612_MAX_RPM)
     {
         rpm = -TB6612_MAX_RPM;
@@ -53,4 +114,11 @@ void TB6612_SetControlOutput(float output)
 float TB6612_GetTargetRPM(void)
 {
     return tb6612_target_rpm;
+}
+
+void TB6612_Brake(void)
+{
+    tb6612_target_rpm = 0.0f;
+    TB6612_SetDuty(0);
+    TB6612_SetDirection(TB6612_DIR_BRAKE);
 }
