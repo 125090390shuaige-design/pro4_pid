@@ -92,7 +92,9 @@ int main(void)
   MX_TIM1_Init();
   MX_TIM8_Init();
   /* USER CODE BEGIN 2 */
-
+  HAL_TIM_Base_Start_IT(&htim6);
+  User_init();
+  app_startMotor();
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -179,7 +181,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   /* USER CODE END Callback 0 */
   if (htim->Instance == TIM6)
   {
-    HAL_IncTick();
+    App_Timer100HzISR();
   }
   /* USER CODE BEGIN Callback 1 */
 

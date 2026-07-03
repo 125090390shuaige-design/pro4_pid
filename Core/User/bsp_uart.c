@@ -1,0 +1,47 @@
+void UART_Init(void)
+{
+    HAL_UARTEx_ReceiveToIdle_DMA(&huart1, uart_rx_data, UART_RX_MAX_LEN);
+    __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
+}
+
+HAL_StatusTypeDef UART_SendData(const uint8_t *data, uint16_t len)
+{
+    if((data == NULL) || (len == 0u) || (len > UART_TX_MAX_LEN))
+    {
+        return HAL_ERROR;
+    }
+
+    if(uart_tx_busy)
+    {
+        return HAL_BUSY;
+    }
+
+    memcpy(uart_tx_data, data, len);
+    uart_tx_busy = 1u;
+
+    if(HAL_UART_Transmit_DMA(&huart1, uart_tx_data, len) != HAL_OK)
+    {
+        uart_tx_busy = 0u;
+        return HAL_ERROR;
+    }
+
+    return HAL_OK;
+}
+
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
+{
+    if(huart->Instance == USART1)
+    {
+        uart_tx_busy = 0u;
+    }
+}
+
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+{
+    if(huart->Instance == USART1)
+    {
+        UART_RxCallback(uart_rx_data, Size);
+        HAL_UARTEx_ReceiveToIdle_DMA(&huart1, uart_rx_data, UART_RX_MAX_LEN);
+        __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
+    }
+}
