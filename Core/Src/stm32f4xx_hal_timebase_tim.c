@@ -20,7 +20,6 @@
 /* Includes ------------------------------------------------------------------*/
 #include "stm32f4xx_hal.h"
 #include "stm32f4xx_hal_tim.h"
-#include "app_task.h"
 
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
@@ -152,16 +151,8 @@ void HAL_ResumeTick(void)
 void TimeBase_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   /* Prevent unused argument(s) compilation warning */
-  
-
-  static uint8_t tick_10ms = 0;
+  UNUSED(htim);
 
   HAL_IncTick();
-
-  if (++tick_10ms >= 10u)
-  {
-    tick_10ms = 0u;
-    App_Timer100HzISR();
-  }
 }
 
