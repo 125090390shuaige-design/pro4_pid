@@ -30,7 +30,8 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
+#include "can.h"
+#include "modules/zdt_can.h"
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
@@ -45,7 +46,12 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
-
+static osThreadId_t zdtTaskHandle;
+static const osThreadAttr_t zdtTask_attributes = {
+  .name = "zdtTask",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
@@ -57,7 +63,7 @@ const osThreadAttr_t defaultTask_attributes = {
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
-
+static void StartZdtTask(void *argument);
 /* USER CODE END FunctionPrototypes */
 
 void StartDefaultTask(void *argument);
@@ -96,6 +102,7 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
+  zdtTaskHandle = osThreadNew(StartZdtTask, NULL, &zdtTask_attributes);
   App_FREERTOS_Init();
   /* USER CODE END RTOS_THREADS */
 
@@ -116,15 +123,34 @@ void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
+  for (;;) {
+    osDelay(1000);
   }
   /* USER CODE END StartDefaultTask */
 }
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
+static void StartZdtTask(void *argument)
+{
+  const uint8_t motor_addr = 1U;
 
+  (void)argument;
+
+  if (ZdtCan_Init(&hcan1) != ZDT_CAN_OK) {
+    osThreadExit();
+  }
+
+  osDelay(1000);
+  (void)ZdtCan_Enable(&hcan1, motor_addr, 1U);
+
+  osDelay(500);
+  (void)ZdtCan_SetSpeed(&hcan1, motor_addr, ZDT_CAN_DIR_CW, 60U, 10U);
+
+  osDelay(3000);
+  (void)ZdtCan_Stop(&hcan1, motor_addr);
+
+  osThreadExit();
+}
 /* USER CODE END Application */
 
